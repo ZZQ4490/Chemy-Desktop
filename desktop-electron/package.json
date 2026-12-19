@@ -1,0 +1,38 @@
+{
+  "name": "chemy-library",
+  "productName": "Chemy 化学竞赛题库",
+  "version": "2.0.0",
+  "description": "Chemy & 化英社 化学竞赛题库桌面版（Electron）",
+  "author": "Chemy Local Library",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke",
+    "pack": "electron-builder --win dir",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^41.0.0",
+    "electron-builder": "^26.0.0"
+  },
+  "build": {
+    "appId": "local.chemy.library",
+    "productName": "Chemy 化学竞赛题库",
+    "executableName": "ChemyLibrary",
+    "copyright": "Chemy & 化英社 本地资料库",
+    "directories": { "output": "../output/ChemyLibrary-Electron", "buildResources": "build" },
+    "files": ["main.js", "package.json"],
+    "extraResources": [{ "from": "config.json", "to": "config.json" }],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "build/icon.ico" },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Chemy 化学竞赛题库",
+      "deleteAppDataOnUninstall": false
+    }
+  }
+}

@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b4f9e">
+  <title>化学竞赛专题题库</title>
+  <meta name="description" content="按九个化学专题、题库来源与试卷查找化学竞赛试题，支持 8 位统一题目 ID 与 #8 位纯数字卷子 ID与多格式组卷导出。">
+  <link rel="icon" href="favicon.svg?v=ccs-v3" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css?v=ccs-v3">
+  <link rel="stylesheet" href="interface.css?v=ccs-v4">
+  <link rel="stylesheet" href="guide.css?v=guide-v2">
+  <script src="ext-pdf-render.js?v=ccs-v5" defer></script>
+  <script src="app.js?v=ccs-v5" defer></script>
+  <script src="word-export.js?v=ccs-v3" defer></script>
+</head>
+<body class="show-introduction">
+  <a class="skip" href="#reading">跳转到题目</a>
+  <header class="site-header">
+    <a class="site-brand" href="#home" aria-label="化学竞赛专题题库主页"><img src="assets/ccs-brand-logo.svg?v=ccs-v3" alt="CCS·CChO" width="184" height="45"><span>化学竞赛专题题库</span></a>
+    <div class="header-tools">
+      <div class="bank-launch-wrap">
+        <button type="button" class="bank-launch" id="bank-launch" aria-haspopup="dialog" aria-controls="bank-dialog" disabled>
+          <svg class="bank-launch-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.8"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.8"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.8"/></svg>
+          <span class="bank-launch-label">题库分类</span>
+          <span class="bank-launch-active" id="bank-launch-active">全部来源</span>
+          <svg class="bank-launch-caret" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button type="button" class="bank-reset-btn" id="bank-reset-btn" title="恢复查看全部题库" aria-label="清除当前题库筛选，恢复全部来源" hidden>×</button>
+      </div>
+      <button class="search-launch" id="search-launch" aria-haspopup="dialog" aria-controls="search-dialog" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><span class="search-placeholder">搜索题干、题目 ID 或 #卷子 ID…</span><span class="search-short">查题</span><kbd>Ctrl K</kbd></button>
+      <a class="repository-link" href="https://github.com/BruceJLLpku/Chemy-" target="_blank" rel="noopener">原项目</a>
+    </div>
+  </header>
+  <aside class="sidebar" id="sidebar" aria-label="专题" tabindex="-1">
+    <a class="about-link" id="about-link" href="#home" aria-current="page">
+      <svg class="nav-home-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.8 12 4l8.5 6.8"/><path d="M5.8 9.4V19a1.5 1.5 0 0 0 1.5 1.5h9.4a1.5 1.5 0 0 0 1.5-1.5V9.4"/></svg>
+      <span>主页</span>
+    </a>
+    <div class="panel-heading"><h2>专题</h2><button class="panel-close" data-close-panel aria-label="关闭专题目录">×</button></div>
+    <nav id="categories" aria-label="化学专题"></nav>
+    <div class="sidebar-bottom" id="library-status">正在加载题库…</div>
+  </aside>
+  <aside class="directory-pane" id="directory-pane" aria-label="题目目录" tabindex="-1">
+    <div class="panel-heading"><h2>题目目录</h2><button class="panel-close" data-close-panel aria-label="关闭题目目录">×</button></div>
+    <form class="number-jump" id="number-jump"><label class="sr-only" for="question-number">题目 ID 或 #卷子 ID 一键跳转</label><input id="question-number" type="text" autocomplete="off" spellcheck="false" placeholder="输入 8 位题目 ID 或 #卷子 ID" aria-describedby="number-status"><button type="submit" disabled>跳转</button></form>
+    <p id="number-status" class="field-status" role="status"></p>
+    <div class="directory-filters"><label class="sr-only" for="source-select">筛选题库来源</label><select id="source-select" disabled><option value="all">全部题库</option></select><label class="sr-only" for="paper-select">筛选试卷</label><select id="paper-select" disabled><option value="all">全部试卷</option></select></div>
+    <p class="directory-count" id="directory-count" role="status"></p>
+    <nav class="directory-tree" id="directory-tree" aria-label="按来源和试卷排列的题目"><p class="loading-note">正在加载目录…</p></nav>
+  </aside>
+  <div class="overlay" id="overlay" hidden></div>
+  <main class="app-main" id="main">
+    <div class="browse-tools"><button id="topic-toggle" aria-expanded="false" aria-controls="sidebar">专题</button><button id="directory-toggle" aria-expanded="false" aria-controls="directory-pane">题目目录</button><button id="return-search" hidden>返回搜索结果</button></div>
+
+    <!-- === HOMEPAGE (#introduction) === -->
+    <section class="introduction home-page" id="introduction" aria-labelledby="introduction-title" tabindex="-1">
+
+      <!-- 1. Top Visual Banner Hero -->
+      <div class="home-hero">
+        <img class="home-hero-art" src="assets/home-hero-banner.jpg" alt="" aria-hidden="true">
+        <div class="home-hero-scrim" aria-hidden="true"></div>
+        <div class="home-hero-content">
+          <div class="home-hero-badge">
+            <img src="assets/ccs-brand-logo.svg?v=ccs-v3" alt="CCS·CChO" height="32">
+            <span class="home-hero-pill" id="home-hero-stats">正在读取题库统计…</span>
+          </div>
+          <h1 id="introduction-title">化学竞赛专题题库</h1>
+          <p class="home-hero-lead">汇聚中国化学奥林匹克（CChO）、国际化学奥林匹克（IChO）与众多竞赛社区优质原题，按九大专题编目、统一 8 位题目 ID 与 <code>#</code> 卷子 ID，并支持本地独立 MCP 接入（与主程序共用题库数据）。</p>
+          <div class="home-hero-actions">
+            <a class="btn-primary" id="intro-browse" href="#organic">浏览专题题目</a>
+            <button type="button" class="btn-secondary" id="intro-open-banks">题库分类索引</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Quick Usage Strip -->
+      <section class="home-section home-guide-section" aria-labelledby="usage-title">
+        <div class="home-section-head">
+          <h2 id="usage-title">快速使用指南</h2>
+        </div>
+        <div class="home-guide-grid">
+          <div class="guide-card">
+            <h3>左侧专题 · 顶部全屏索引</h3>
+            <p>左侧栏专注九大化学专题；点击顶部「题库分类」按钮或按 <kbd>Ctrl B</kbd> 呼出全屏索引，一键搜索并切换 50 余个官方与社区题库。</p>
+          </div>
+          <div class="guide-card">
+            <h3>双 ID 体系 · 一键直达</h3>
+            <p>每道题配 8 位小写字母数字题目 ID，每套组卷配 <code>#</code> 开头 8 位纯数字卷子 ID；搜索框（<kbd>Ctrl K</kbd>）或目录框输入即可直达。</p>
+          </div>
+          <div class="guide-card">
+            <h3>自选组卷 · 多格式导出</h3>
+            <p>在专题页点击「按题目 / 试卷选题」或使用本地 MCP 组卷，支持导出重编号 PDF、可编辑 Word 与直接打印。</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. Acknowledgements, Copyright & AI Assisted Development (Placed at the Bottom) -->
+      <section class="home-section home-credits-section" id="credits-section" aria-labelledby="credits-title">
+        <div class="home-section-head">
+          <h2 id="credits-title">鸣谢与版权声明</h2>
+        </div>
+
+        <div class="credits-block">
+          <h3>致谢原作者与命题社区</h3>
+          <p>首先诚挚感谢本专题题库网站架构与初版项目的<strong>原作者（广东 2023 届「鹈鹕」 / <a href="https://github.com/BruceJLLpku/Chemy-" target="_blank" rel="noopener">原开源项目</a>）</strong>。正是原作者秉持“让竞赛生少一些翻找、多一些专注与思考”的初心，搭建起了按九大专题阅读、题目目录定位、知识点索引与连续排版 PDF 导出的基础平台，并将成果慷慨开源分享，才让本次题库扩充与系统升级成为可能。</p>
+          <p>同时，衷心感谢<strong>中国化学会（CCS）</strong>、<strong>国际化学奥林匹克竞赛（IChO）委员会</strong>、<strong>原综合模拟题库命题团队</strong>、<strong>化英社</strong>、<strong>北京大学 / 清华大学化学研讨营</strong>、<strong>XeChem</strong>、<strong>江苏赛区“扬子石化杯”组委会</strong>，以及 <strong>COBP、TBNChem、化学竞赛吧吧赛、GammaChO、学而思 XChO、Apr2、明可</strong>等四十余个化学竞赛命题社区与所有无私分享试卷、切图与校对答案的同好们。</p>
+        </div>
+
+        <div class="credits-block">
+          <h3>版权归属与使用声明</h3>
+          <ul class="copyright-list">
+            <li><strong>试题与原卷版权归属：</strong>本站收录的全部竞赛试题、配图、原卷 PDF 与参考答案（含评分细则），其著作权及全部合法权益均<strong>严格归属于各原始主办机构、原命题组及社区原作者所有</strong>——包括但不限于中国化学会（CCS，全国初赛/决赛真题）、IChO 组委会（国际赛真题与预备题）、原综合模拟题库命题组、化英社、清北营、XeChem、江苏赛区及各化学竞赛社区与个人作者。</li>
+            <li><strong>非营利学习交流用途：</strong>本站仅对已公开流传或经社区分享的竞赛资料进行非营利性质的分类索引、排版优化与检索整理，<strong>仅供化学竞赛学习者、指导教师及研究者用于个人学习、备赛训练与学术交流，严禁任何形式的商业售卖、付费打包分发或侵犯原作者权益的行为</strong>。</li>
+            <li><strong>代码归属与权利保障：</strong>网站核心前端代码在原开源项目基础上持续演进与二次开发，保留对原作者的完整署名致谢。若任何机构、命题组或个人作者对本站收录的某份试卷、图片或署名标注存在版权异议，请联系项目维护者，核实后将第一时间予以更正或下架移除。</li>
+          </ul>
+        </div>
+
+        <div class="credits-block" id="open-source-statement">
+          <h3>开源声明与联系方式</h3>
+          <ul class="copyright-list">
+            <li><strong>原项目作者与原项目地址：</strong>本项目前端架构与初版代码来自 <strong>2023 届广东「鹈鹕」（GitHub 账号 <a href="https://github.com/BruceJLLpku" target="_blank" rel="noopener">BruceJLLpku</a>）</strong> 的开源项目：<a href="https://github.com/BruceJLLpku/Chemy-" target="_blank" rel="noopener">https://github.com/BruceJLLpku/Chemy-</a>。我们在此明确引用原项目作者与原项目地址，并保留对原作者的完整署名与致谢。</li>
+            <li><strong>本项目已开源：</strong>原项目未标注开源许可证，且我们暂未联系上原作者；在此情况下，本项目在保留原作者署名与原项目地址的前提下，按开源方式发布。本项目成果以 <strong>MCP 开源发行版、社区版、离线版源码与完整题库</strong> 等形式提供，桌面版核心代码（不含题库）已发布于 GitHub：<a href="https://github.com/ZZQ4490/Chemy-Desktop" target="_blank" rel="noopener">https://github.com/ZZQ4490/Chemy-Desktop</a>。本项目仅供化学竞赛学习、备赛训练与学术交流使用，严禁任何形式的商业售卖或付费打包分发。</li>
+            <li><strong>异议处理：</strong>题库内试题、配图、原卷 PDF 与参考答案的著作权归各原主办机构、命题组及社区原作者所有。如原作者或任何权利人对本项目的开源方式、收录内容或署名标注有异议，请通过下方联系方式告知，我们核实后会及时更正、调整或下架相关内容。</li>
+            <li><strong>联系与提供新题：</strong>如有问题、建议，或愿意为本项目提供新题、试卷与校对支持，欢迎联系 QQ：<strong>1514779070</strong> 或邮箱：<strong><a href="mailto:zzq4490@gmail.com">zzq4490@gmail.com</a></strong>。</li>
+          </ul>
+        </div>
+
+      </section>
+
+      <footer class="copyright">
+        <div>试题与参考答案版权均归各原主办机构、命题组及社区原作者所有，仅供化学竞赛学习与学术交流使用，请勿用于任何形式的商业用途。</div>
+        <div style="margin-top:6px;opacity:0.88;">AI 辅助开发：代码与功能修改由 Gemini 4 Neon 与 DeepSeek V4.1 Flash 完成；切题工作由 MuseSpark 1.3 完成；部分插图由 NanoBanana 3 Pro 设计。</div>
+        <div style="margin-top:6px;opacity:0.88;">开源声明：本项目在保留原项目作者（2023 届广东「鹈鹕」，<a href="https://github.com/BruceJLLpku/Chemy-" target="_blank" rel="noopener">https://github.com/BruceJLLpku/Chemy-</a>）署名与地址的前提下，按 MCP 开源发行版、社区版、离线版源码与完整题库开源发布；桌面版核心代码：<a href="https://github.com/ZZQ4490/Chemy-Desktop" target="_blank" rel="noopener">https://github.com/ZZQ4490/Chemy-Desktop</a>。问题反馈或提供新题请联系 QQ 1514779070 / 邮箱 <a href="mailto:zzq4490@gmail.com">zzq4490@gmail.com</a>。</div>
+      </footer>
+    </section>
+
+    <!-- === READING VIEW === -->
+    <div class="reading" id="reading" tabindex="-1" hidden>
+      <img class="reader-watermark" src="assets/ccs-watermark.jpg?v=ccs-v3" alt="" aria-hidden="true" width="840" height="840">
+      <div class="topic-head"><div><h1 id="topic-title">化学竞赛专题题库</h1><p id="topic-summary" role="status">正在加载题库，请稍候…</p></div><div class="downloads" id="downloads"></div></div>
+      <div class="selection-tools" id="selection-tools"><button id="select-visible" aria-haspopup="dialog" aria-controls="question-picker">按题目 / 试卷选题</button><span id="selection-count" role="status">已选 0 题</span><button id="download-selected" disabled>下载选题 PDF</button><button id="clear-selection" disabled>清空</button></div>
+      <div id="questions" aria-busy="true"><p class="loading-note">正在读取题目与编号…</p></div>
+      <footer class="copyright">题目与参考答案版权归各原主办机构、命题组与社区作者所有（含中国化学会 CCS、IChO、原综合模拟命题组、化英社、清北营、XeChem 及各化学竞赛社区），仅供学术交流使用，请勿用于任何形式的商业用途。</footer>
+    </div>
+  </main>
+
+  <!-- === FULL-SCREEN BANK CLASSIFICATION DIALOG === -->
+  <dialog class="bank-dialog" id="bank-dialog" aria-labelledby="bank-dialog-title">
+    <header class="bank-dialog-header">
+      <div class="bank-dialog-heading">
+        <h2 id="bank-dialog-title">题库分类索引</h2>
+        <p class="bank-dialog-stats" id="bank-dialog-stats" role="status">正在加载题库分类…</p>
+      </div>
+      <div class="bank-dialog-header-actions">
+        <button type="button" class="bank-all-btn" id="bank-dialog-reset" hidden>恢复全部来源</button>
+        <button type="button" id="bank-dialog-close" class="dialog-close" aria-label="关闭题库分类">×</button>
+      </div>
+    </header>
+    <div class="bank-dialog-toolbar">
+      <div class="bank-search-box">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+        <label class="sr-only" for="bank-search">搜索题库分类名称</label>
+        <input id="bank-search" type="search" placeholder="搜索题库名称或缩写（如：国初、IChO、COBP、清北营）…" autocomplete="off">
+      </div>
+      <div class="bank-toolbar-controls">
+        <div class="bank-tabs" id="bank-tabs" role="tablist" aria-label="题库分组筛选">
+          <button type="button" role="tab" class="bank-tab" data-bank-tab="all" aria-selected="true">全部</button>
+          <button type="button" role="tab" class="bank-tab" data-bank-tab="main" aria-selected="false">主要题库</button>
+          <button type="button" role="tab" class="bank-tab" data-bank-tab="community" aria-selected="false">社区题库</button>
+        </div>
+        <div class="bank-sort" id="bank-sort" role="group" aria-label="排序方式">
+          <button type="button" data-bank-sort="count" aria-pressed="true">按题量</button>
+          <button type="button" data-bank-sort="name" aria-pressed="false">按名称</button>
+        </div>
+      </div>
+    </div>
+    <div class="bank-dialog-body" id="bank-dialog-content" tabindex="0" aria-label="题库分类列表"></div>
+  </dialog>
+
+  <!-- === SEARCH DIALOG === -->
+  <dialog class="search-dialog" id="search-dialog" aria-labelledby="search-title">
+    <div class="search-heading"><h2 id="search-title">查找题目</h2><button id="search-close" class="dialog-close" aria-label="关闭搜索">×</button></div>
+    <form id="search-form" class="search-form"><label class="sr-only" for="search-input">题目关键词、8 位题目 ID 或 #卷子 ID</label><input id="search-input" type="search" placeholder="输入关键词、8 位题目 ID 或 #8 位卷子 ID，如：铁 电势、#89123145" autocomplete="off"><button type="submit">搜索</button></form>
+    <div class="search-filters"><label>来源<select id="search-source"><option value="all">全部来源</option></select></label><label>专题<select id="search-topic"><option value="all">全部专题</option></select></label><label>试卷<select id="search-paper"><option value="all">全部试卷</option></select></label><label class="answer-search"><input id="search-answers" type="checkbox">同时搜索答案</label></div>
+    <p class="search-help">多个关键词用空格分隔，结果需同时包含这些词。纯图卷子同步支持基于索引文本的关键词检索。</p>
+    <p id="search-status" class="search-status" role="status" aria-live="polite">输入关键词，搜索全部题目。</p>
+    <div class="search-results" id="search-results" tabindex="0" aria-label="搜索结果"></div>
+  </dialog>
+
+  <!-- === QUESTION PICKER DIALOG === -->
+  <dialog class="picker-dialog" id="question-picker" aria-labelledby="picker-title">
+    <div class="search-heading"><h2 id="picker-title">选择题目与试卷</h2><button id="picker-close" class="dialog-close" aria-label="关闭选题窗口">×</button></div>
+    <p class="picker-help">勾选题目名称选单题，勾选来源或试卷选整组。支持按名称搜索或批量粘贴多个 8 位题目 ID 快速筛出。</p>
+    <div class="picker-filters"><label>来源<select id="picker-source"><option value="all">全部来源</option></select></label><label>专题<select id="picker-topic"></select></label><label>试卷<select id="picker-paper"><option value="all">全部试卷</option></select></label><label class="picker-query-label">名称 / 题目 ID<input id="picker-query" type="search" placeholder="题目名称或 8 位 ID（可空格/逗号分隔）" autocomplete="off"></label></div>
+    <div class="picker-batch"><label><input type="checkbox" id="picker-all">全选筛选结果</label><span id="picker-result-count" role="status"></span><label><input type="checkbox" id="picker-selected-only">只看已选</label></div>
+    <div class="picker-tree" id="picker-tree" aria-label="按来源与试卷勾选题目"></div>
+    <div class="picker-footer"><span id="picker-selection-count" role="status" aria-live="polite">已选 0 题</span><button id="picker-clear">清空已选</button><button id="picker-done">完成选题</button><button id="picker-download" disabled>下载选题 PDF</button></div>
+  </dialog>
+
+  <!-- === EXPORT DIALOG === -->
+  <dialog class="export-dialog" id="export-dialog" aria-labelledby="export-title">
+    <div class="search-heading"><h2 id="export-title">导出选题</h2><button id="export-close" class="dialog-close" aria-label="关闭选题导出">×</button></div>
+    <p class="export-help">题目和参考答案可分别导出为 PDF、可编辑 Word（.docx）或直接打印，组卷时自动从第 1 题起重新编号，并在小字中标注 8 位统一题目 ID 与出处。</p>
+    <ul id="export-list" class="export-list" aria-label="将要导出的题目"></ul>
+    <div class="export-wm-panel" id="export-wm-panel">
+      <div class="export-wm-head">
+        <span class="export-wm-title">PDF 背景水印设置</span>
+        <select id="export-wm-mode" aria-label="选择水印模式">
+          <option value="default">默认题库水印</option>
+          <option value="text">自定义文字水印</option>
+          <option value="image">自定义图片水印</option>
+          <option value="none">不添加水印</option>
+        </select>
+      </div>
+      <div class="export-wm-row" id="export-wm-text-row" hidden>
+        <label class="export-wm-field export-wm-grow">
+          <span>水印文字</span>
+          <input id="export-wm-text" type="text" value="化学竞赛专题训练 · 内部资料" placeholder="输入文字水印内容，如：内部资料 · 严禁外传" autocomplete="off">
+        </label>
+        <label class="export-wm-field export-wm-compact">
+          <span>颜色</span>
+          <input id="export-wm-color" type="color" value="#0b4f9e">
+        </label>
+        <label class="export-wm-field export-wm-compact">
+          <span>角度°</span>
+          <input id="export-wm-angle" type="number" min="-60" max="60" step="2" value="-26">
+        </label>
+      </div>
+      <div class="export-wm-row" id="export-wm-image-row" hidden>
+        <label class="wm-file-btn">
+          选择水印图片
+          <input id="export-wm-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden>
+        </label>
+        <span id="export-wm-file-name" class="wm-file-name">未选择图片（支持 PNG / JPG / SVG）</span>
+        <button type="button" id="export-wm-file-clear" class="wm-file-clear" hidden>清除</button>
+      </div>
+      <div class="export-wm-row" id="export-wm-style-row">
+        <label class="export-wm-field">
+          <span>排布</span>
+          <select id="export-wm-position">
+            <option value="center">居中单图</option>
+            <option value="tiled">全页平铺</option>
+            <option value="top_right">右上角标</option>
+            <option value="bottom_right">右下角标</option>
+          </select>
+        </label>
+        <label class="export-wm-field export-wm-slider">
+          <span>透明度 <strong id="export-wm-opacity-val">18%</strong></span>
+          <input id="export-wm-opacity" type="range" min="0.05" max="0.85" step="0.01" value="0.18">
+        </label>
+        <label class="export-wm-field export-wm-slider">
+          <span>缩放 <strong id="export-wm-scale-val">62%</strong></span>
+          <input id="export-wm-scale" type="range" min="0.15" max="1.00" step="0.05" value="0.62">
+        </label>
+      </div>
+    </div>
+    <p id="export-status" role="status" aria-live="polite"></p>
+    <div class="export-actions">
+      <button type="button" id="export-start">下载题目 PDF</button>
+      <button type="button" id="export-answers">下载答案 PDF</button>
+      <button type="button" id="export-word-questions">下载题目 Word</button>
+      <button type="button" id="export-word-answers">下载答案 Word</button>
+      <button type="button" id="export-print-questions">打印题目</button>
+      <button type="button" id="export-print-answers">打印答案</button>
+      <button type="button" id="export-cancel">取消</button>
+    </div>
+  </dialog>
+
+  <section id="ai-print" hidden></section>
+</body>
+</html>

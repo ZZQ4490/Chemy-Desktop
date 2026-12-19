@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "chemy-local": {
+      "command": "cmd",
+      "args": ["/c", "D:\\path\\to\\Chemy-Desktop\\local-mcp\\start-mcp.cmd"]
+    }
+  }
+}

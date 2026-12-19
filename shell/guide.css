@@ -1,0 +1,769 @@
+/* === Guide Dialogs (Connect MCP & Install Skill) — Light CCS Academic Blue === */
+/* Scoped strictly under .guide-dialog so #account-dialog and #community-dialog remain unchanged. */
+
+.guide-dialog {
+  width: min(820px, calc(100vw - 32px));
+  max-width: none;
+  height: auto;
+  max-height: min(88dvh, 840px);
+  padding: 0;
+  border: 1px solid #d0deee;
+  border-radius: 18px;
+  background: #ffffff;
+  color: var(--ink);
+  box-shadow: 0 24px 64px rgba(11, 40, 78, 0.16), 0 4px 16px rgba(11, 40, 78, 0.06);
+  overflow: hidden;
+}
+.guide-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header */
+.guide-dialog .guide-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px 16px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  border-bottom: 1px solid #e3ecf6;
+}
+.guide-dialog .guide-heading-left {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  flex: 1;
+}
+.guide-dialog .guide-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #eaf3fd;
+  border: 1px solid #c9dff6;
+  color: var(--brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.guide-dialog .guide-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide-dialog .guide-heading-main {
+  min-width: 0;
+  flex: 1;
+}
+.guide-dialog .guide-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.guide-dialog .guide-title-row h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  color: #0c2745;
+}
+.guide-dialog .guide-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid #cfe0f4;
+  background: #eef5fc;
+  color: var(--brand);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.guide-dialog .guide-sub {
+  margin: 5px 0 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #52687e;
+}
+.guide-dialog .guide-sub code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 12px;
+  background: #eef5fc;
+  color: var(--brand);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+.guide-dialog .guide-meta-strip {
+  margin-top: 9px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.guide-dialog .guide-meta-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+.guide-dialog .guide-meta-item strong {
+  color: #153454;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.guide-dialog .guide-live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  flex-shrink: 0;
+}
+.guide-dialog .guide-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.guide-dialog .guide-switch-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 10px;
+  border: 1px solid #cfe0f4;
+  background: #ffffff;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.guide-dialog .guide-switch-btn:hover {
+  background: #eef5fc;
+  border-color: var(--brand);
+}
+.guide-dialog .guide-switch-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.guide-dialog .guide-heading .dialog-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 0;
+  background: #f2f6fb;
+  color: #52687e;
+  font-size: 20px;
+  line-height: 1;
+}
+.guide-dialog .guide-heading .dialog-close:hover {
+  background: #e3eef9;
+  color: var(--brand);
+}
+
+/* Body */
+.guide-dialog .guide-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background: #ffffff;
+  scrollbar-width: thin;
+  scrollbar-color: #c2d4e8 transparent;
+}
+.guide-dialog .guide-body::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.guide-dialog .guide-body::-webkit-scrollbar-thumb {
+  background: #c7d8ea;
+  border-radius: 999px;
+  border: 2px solid #ffffff;
+}
+.guide-dialog .guide-body::-webkit-scrollbar-thumb:hover {
+  background: #9eb9d6;
+}
+
+/* Sections */
+.guide-dialog .guide-section {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.guide-dialog .guide-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.guide-dialog .guide-section-head h3 {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: #0f2a47;
+}
+.guide-dialog .guide-step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #eef5fc;
+  color: var(--brand);
+  border: 1px solid #c9dff6;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+/* Single-line Copy Bar (Endpoint & Quick CLI) */
+.guide-dialog .guide-copy-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 6px 6px 14px;
+  border-radius: 12px;
+  border: 1px solid #dbe5f0;
+  background: #f6f9fc;
+  min-width: 0;
+}
+.guide-dialog .guide-copy-bar.is-endpoint {
+  background: #f2f7fe;
+  border-color: #c3dbf5;
+}
+.guide-dialog .guide-copy-bar-code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #16324f;
+  scrollbar-width: none;
+}
+.guide-dialog .guide-copy-bar-code::-webkit-scrollbar {
+  display: none;
+}
+.guide-dialog .guide-copy-bar.is-endpoint .guide-copy-bar-code {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--brand);
+}
+
+/* Tabbed Light Code Frame */
+.guide-dialog .guide-code-frame {
+  border: 1px solid #d9e4f0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fafcff;
+}
+.guide-dialog .guide-code-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px 6px 10px;
+  background: #f0f5fb;
+  border-bottom: 1px solid #e1eaf4;
+  flex-wrap: wrap;
+}
+.guide-dialog .guide-tabs {
+  display: inline-flex;
+  gap: 2px;
+  background: #e4edf7;
+  padding: 2px;
+  border-radius: 8px;
+}
+.guide-dialog .guide-tab {
+  border: 0;
+  background: transparent;
+  padding: 5px 11px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #47627e;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.guide-dialog .guide-tab:hover {
+  color: var(--brand);
+}
+.guide-dialog .guide-tab.is-active,
+.guide-dialog .guide-tab[aria-selected="true"] {
+  background: #ffffff;
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(15, 42, 71, 0.08);
+}
+.guide-dialog .guide-code-bar .guide-copy-btn {
+  margin-left: auto;
+}
+.guide-dialog .guide-code {
+  margin: 0;
+  padding: 12px 15px;
+  background: #fafcff;
+  color: #1a334e;
+  font-family: ui-monospace, SFMono-Regular, "Cascadia Code", Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.64;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 2;
+  scrollbar-width: thin;
+  scrollbar-color: #c2d4e8 transparent;
+}
+.guide-dialog .guide-code::-webkit-scrollbar {
+  height: 7px;
+}
+.guide-dialog .guide-code::-webkit-scrollbar-thumb {
+  background: #c7d8ea;
+  border-radius: 999px;
+}
+.guide-dialog .guide-code.is-wrap {
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+.guide-dialog .guide-code code {
+  font-family: inherit;
+  white-space: inherit;
+}
+
+/* Light Academic Syntax Tokens */
+.guide-dialog .tok-p { color: #64748b; }
+.guide-dialog .tok-k { color: #0b4f9e; font-weight: 600; }
+.guide-dialog .tok-s { color: #0f766e; }
+.guide-dialog .tok-cmd { color: #0b4f9e; font-weight: 600; }
+.guide-dialog .tok-sub { color: #1d4ed8; }
+.guide-dialog .tok-flag { color: #6d28d9; }
+.guide-dialog .tok-arg { color: #0369a1; }
+.guide-dialog .tok-fn {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: #eaf3fd;
+  color: #0b4f9e;
+  font-weight: 600;
+  border: 1px solid #d2e3f6;
+}
+
+/* Copy & Download Buttons */
+.guide-dialog .guide-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid #c5d9ef;
+  background: #ffffff;
+  color: var(--brand);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.guide-dialog .guide-copy-btn svg {
+  width: 13.5px;
+  height: 13.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.guide-dialog .guide-copy-btn .icon-check {
+  display: none;
+}
+.guide-dialog .guide-copy-btn:hover {
+  background: #eef5fc;
+  border-color: var(--brand);
+}
+.guide-dialog .guide-copy-btn.is-primary {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #ffffff;
+}
+.guide-dialog .guide-copy-btn.is-primary:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: #ffffff;
+}
+.guide-dialog .guide-copy-btn.is-copied {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+.guide-dialog .guide-copy-btn.is-primary.is-copied {
+  background: #059669;
+  border-color: #059669;
+  color: #ffffff;
+}
+.guide-dialog .guide-copy-btn.is-copied .icon-copy {
+  display: none;
+}
+.guide-dialog .guide-copy-btn.is-copied .icon-check {
+  display: inline-block;
+}
+.guide-dialog .guide-dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--brand);
+  border: 1px solid var(--brand);
+  color: #ffffff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.guide-dialog .guide-dl-btn:hover {
+  background: var(--brand-hover);
+  border-color: var(--brand-hover);
+  color: #ffffff;
+  text-decoration: none;
+}
+.guide-dialog .guide-dl-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+
+/* Hints */
+.guide-dialog .guide-hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.guide-dialog .guide-hint code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+  background: #eef5fc;
+  color: var(--brand);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+/* Starter Prompt Quote Card */
+.guide-dialog .guide-prompt-card {
+  background: #f8fbff;
+  border: 1px solid #dbe7f4;
+  border-left: 3px solid var(--brand);
+  border-radius: 12px;
+  padding: 11px 14px 12px 15px;
+}
+.guide-dialog .guide-prompt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #47627e;
+}
+.guide-dialog .guide-prompt-text {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.68;
+  color: #1c3550;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Quick Scenario Chips */
+.guide-dialog .prompt-chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 2px;
+}
+.guide-dialog .prompt-chip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid #d7e4f2;
+  background: #ffffff;
+  color: #16324f;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+.guide-dialog .prompt-chip:hover {
+  border-color: var(--brand);
+  background: #f4f9fe;
+  color: var(--brand);
+}
+.guide-dialog .prompt-chip.is-copied {
+  border-color: #6ee7b7;
+  background: #ecfdf5;
+  color: #047857;
+}
+.guide-dialog .guide-chip-main {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.guide-dialog .guide-chip-main svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--brand);
+  flex-shrink: 0;
+}
+.guide-dialog .guide-chip-main span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guide-dialog .prompt-chip .copy-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--brand);
+  background: #eef5fc;
+  padding: 2px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+.guide-dialog .prompt-chip.is-copied .copy-label {
+  color: #047857;
+  background: #d1fae5;
+}
+.guide-dialog .prompt-chip.is-copied .guide-chip-main svg {
+  color: #047857;
+}
+
+/* Collapsible Tools Disclosure */
+.guide-dialog .guide-tools-details {
+  border: 1px solid #e1ebf5;
+  border-radius: 11px;
+  background: #fafcff;
+}
+.guide-dialog .guide-tools-details summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  padding: 9px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #2a496a;
+  cursor: pointer;
+  user-select: none;
+}
+.guide-dialog .guide-tools-details summary::-webkit-details-marker {
+  display: none;
+}
+.guide-dialog .guide-tools-details summary:hover {
+  color: var(--brand);
+  background: #f2f7fd;
+  border-radius: 10px;
+}
+.guide-dialog .guide-tools-details[open] summary {
+  border-bottom: 1px solid #e5eef7;
+  border-radius: 10px 10px 0 0;
+}
+.guide-dialog .guide-tools-chevron {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s var(--ease);
+  flex-shrink: 0;
+}
+.guide-dialog .guide-tools-details[open] .guide-tools-chevron {
+  transform: rotate(180deg);
+}
+.guide-dialog .guide-tool-grid {
+  padding: 10px 14px 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 8px;
+}
+.guide-dialog .guide-tool-item {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #ffffff;
+  border: 1px solid #e2ecf6;
+  min-width: 0;
+}
+.guide-dialog .guide-tool-item code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brand);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.guide-dialog .guide-tool-item span {
+  font-size: 11px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Footer */
+.guide-dialog .guide-footer {
+  flex-shrink: 0;
+  padding: 10px 24px;
+  border-top: 1px solid #e4edf7;
+  background: #f8fafd;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+}
+.guide-dialog .guide-footer code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 11.5px;
+  background: #eaf2fb;
+  color: var(--brand);
+  padding: 1px 5px;
+  border-radius: 5px;
+}
+
+/* Mobile Responsive */
+@media (max-width: 760px) {
+  .guide-dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: 100dvh;
+    border-radius: 0;
+    border: 0;
+    margin: 0;
+  }
+  .guide-dialog .guide-heading {
+    padding: 15px 16px 13px;
+    gap: 10px;
+  }
+  .guide-dialog .guide-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+  }
+  .guide-dialog .guide-icon svg {
+    width: 17px;
+    height: 17px;
+  }
+  .guide-dialog .guide-title-row h2 {
+    font-size: 17px;
+  }
+  .guide-dialog .guide-switch-btn {
+    padding: 0 9px;
+    font-size: 11.5px;
+  }
+  .guide-dialog .guide-body {
+    padding: 14px 16px 18px;
+    gap: 14px;
+  }
+  .guide-dialog .guide-copy-bar.is-endpoint .guide-copy-bar-code {
+    font-size: 12.5px;
+  }
+  .guide-dialog .guide-code {
+    font-size: 11.5px;
+    padding: 10px 12px;
+  }
+  .guide-dialog .prompt-chips {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-dialog .guide-tool-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guide-dialog .guide-footer {
+    padding: 9px 16px;
+    font-size: 11.5px;
+    gap: 4px 10px;
+  }
+}
+
+@media (max-width: 560px) {
+  .guide-dialog .guide-icon {
+    display: none;
+  }
+  .guide-dialog .guide-switch-btn span {
+    display: none;
+  }
+  .guide-dialog .guide-code-bar {
+    gap: 6px;
+    padding: 5px 6px;
+  }
+  .guide-dialog .guide-tab {
+    padding: 4px 8px;
+    font-size: 11.5px;
+  }
+  .guide-dialog .guide-code-bar .guide-copy-btn {
+    padding: 4px 9px;
+    font-size: 11.5px;
+  }
+  .guide-dialog .guide-tool-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
